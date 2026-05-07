@@ -99,6 +99,15 @@ body.dark .sidebar {
   border-right-color: var(--border-dark);
 }
 
+.sidebar-item:hover .delete-icon {
+  opacity: 0.6 !important;
+}
+
+.delete-icon:hover {
+  opacity: 1 !important;
+  color: var(--accent-red);
+}
+
 .content-area {
   flex: 1;
   display: flex;

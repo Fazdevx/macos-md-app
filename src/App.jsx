@@ -4,7 +4,7 @@ import Editor from './components/Editor'
 import { 
   FileText, Search, Plus, Moon, Sun, 
   Sidebar as SidebarIcon, MoreHorizontal,
-  FolderOpen, Download, Upload
+  FolderOpen, Download, Trash2
 } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 
@@ -23,19 +23,52 @@ Pruébelo ahora mismo.
 `
 
 function App() {
-  const [content, setContent] = useState(localStorage.getItem('md_content') || initialContent)
-  const [isDarkMode, setIsDarkMode] = useState(localStorage.getItem('dark_mode') === 'true')
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true)
-  const [files, setFiles] = useState([
-    { id: 1, name: 'README.md', lastModified: 'Hace 2 min' },
-    { id: 2, name: 'PROYECTO.md', lastModified: 'Hace 1 hora' },
-  ])
-  const [activeFileId, setActiveFileId] = useState(1)
+  // Cargar archivos desde localStorage o usar los iniciales
+  const [files, setFiles] = useState(() => {
+    const saved = localStorage.getItem('markedit_files')
+    return saved ? JSON.parse(saved) : [
+      { id: 1, name: 'README.md', lastModified: 'Hace 2 min', content: initialContent },
+      { id: 2, name: 'PROYECTO.md', lastModified: 'Hace 1 hora', content: '# Proyecto\n\nContenido del proyecto...' },
+    ]
+  })
 
+  const [activeFileId, setActiveFileId] = useState(() => {
+    const savedId = localStorage.getItem('markedit_active_id')
+    return savedId ? parseInt(savedId) : 1
+  })
+
+  const [isDarkMode, setIsDarkMode] = useState(() => {
+    return localStorage.getItem('dark_mode') === 'true'
+  })
+  
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true)
+
+  // El contenido actual es el del archivo activo
+  const activeFile = files.find(f => f.id === activeFileId) || files[0]
+  const [content, setContent] = useState(activeFile.content)
+
+  // Actualizar el contenido cuando cambia el archivo activo
   useEffect(() => {
-    localStorage.setItem('md_content', content)
+    const file = files.find(f => f.id === activeFileId)
+    if (file) {
+      setContent(file.content)
+      localStorage.setItem('markedit_active_id', activeFileId)
+    }
+  }, [activeFileId])
+
+  // Guardar cambios en el contenido del archivo activo
+  useEffect(() => {
+    setFiles(prevFiles => prevFiles.map(f => 
+      f.id === activeFileId ? { ...f, content, lastModified: 'Ahora mismo' } : f
+    ))
   }, [content])
 
+  // Persistir la lista de archivos completa
+  useEffect(() => {
+    localStorage.setItem('markedit_files', JSON.stringify(files))
+  }, [files])
+
+  // Persistir modo oscuro
   useEffect(() => {
     localStorage.setItem('dark_mode', isDarkMode)
     if (isDarkMode) {
@@ -50,7 +83,7 @@ function App() {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
-    a.download = files.find(f => f.id === activeFileId)?.name || 'readme.md'
+    a.download = activeFile.name
     a.click()
     URL.revokeObjectURL(url)
   }
@@ -69,14 +102,13 @@ function App() {
       const newFile = {
         id: Date.now(),
         name: file.name,
-        lastModified: 'Ahora mismo'
+        lastModified: 'Ahora mismo',
+        content: text
       }
       
       setFiles([newFile, ...files])
       setActiveFileId(newFile.id)
-      setContent(text)
     } catch (err) {
-      console.log('Cancelado o sin soporte para File System API, usando fallback...')
       const input = document.createElement('input')
       input.type = 'file'
       input.accept = '.md,.markdown'
@@ -87,14 +119,25 @@ function App() {
           const newFile = {
             id: Date.now(),
             name: file.name,
-            lastModified: 'Cargado'
+            lastModified: 'Ahora mismo',
+            content: text
           }
           setFiles([newFile, ...files])
           setActiveFileId(newFile.id)
-          setContent(text)
         }
       }
       input.click()
+    }
+  }
+
+  const handleDeleteFile = (id, e) => {
+    e.stopPropagation()
+    if (files.length <= 1) return alert('Debes tener al menos un archivo.')
+    
+    const newFiles = files.filter(f => f.id !== id)
+    setFiles(newFiles)
+    if (activeFileId === id) {
+      setActiveFileId(newFiles[0].id)
     }
   }
 
@@ -121,7 +164,7 @@ function App() {
         
         <div className="window-title">
           <FileText size={14} className="text-accent-blue" />
-          <span>{files.find(f => f.id === activeFileId)?.name}</span>
+          <span>{activeFile.name}</span>
         </div>
 
         <div className="window-actions">
@@ -160,10 +203,14 @@ function App() {
                     size={14} 
                     className="cursor-pointer" 
                     onClick={() => {
-                      const newFile = { id: Date.now(), name: 'Sin título.md', lastModified: 'Ahora mismo' }
+                      const newFile = { 
+                        id: Date.now(), 
+                        name: `Nota ${files.length + 1}.md`, 
+                        lastModified: 'Ahora mismo', 
+                        content: '# Nueva Nota\n\nEmpieza a escribir...' 
+                      }
                       setFiles([newFile, ...files])
                       setActiveFileId(newFile.id)
-                      setContent('')
                     }}
                   />
                 </div>
@@ -173,20 +220,30 @@ function App() {
                     <div 
                       key={file.id}
                       onClick={() => setActiveFileId(file.id)}
+                      className="sidebar-item"
                       style={{
                         padding: '10px 12px',
                         borderRadius: '10px',
                         fontSize: '13px',
                         cursor: 'pointer',
                         display: 'flex',
-                        flexDirection: 'column',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
                         background: activeFileId === file.id ? 'rgba(0, 122, 255, 0.1)' : 'transparent',
                         color: activeFileId === file.id ? 'var(--accent-blue)' : 'inherit',
                         transition: 'all 0.2s'
                       }}
                     >
-                      <span style={{ fontWeight: activeFileId === file.id ? 600 : 400 }}>{file.name}</span>
-                      <span style={{ fontSize: '10px', opacity: 0.6 }}>{file.lastModified}</span>
+                      <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        <span style={{ fontWeight: activeFileId === file.id ? 600 : 400 }}>{file.name}</span>
+                        <span style={{ fontSize: '10px', opacity: 0.6 }}>{file.lastModified}</span>
+                      </div>
+                      <Trash2 
+                        size={14} 
+                        className="delete-icon" 
+                        onClick={(e) => handleDeleteFile(file.id, e)}
+                        style={{ opacity: 0, transition: 'opacity 0.2s' }}
+                      />
                     </div>
                   ))}
                 </div>
@@ -214,7 +271,7 @@ function App() {
         background: 'rgba(0,0,0,0.02)'
       }}>
         <span>UTF-8 · Markdown · {content.length} caracteres</span>
-        <span>{isDarkMode ? 'Oscuro' : 'Claro'} · MarkEdit.monterey</span>
+        <span>Guardado automático en navegador</span>
       </div>
     </div>
   )
