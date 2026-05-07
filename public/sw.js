@@ -1,4 +1,4 @@
-const CACHE_NAME = 'markedit-v1';
+const CACHE_NAME = 'markedit-v2'; // Incrementamos versión
 const ASSETS = [
   '/',
   '/index.html',
@@ -8,9 +8,21 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (event) => {
+  self.skipWaiting(); // Forzar activación
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       return cache.addAll(ASSETS);
+    })
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((cacheNames) => {
+      return Promise.all(
+        cacheNames.filter((cacheName) => cacheName !== CACHE_NAME)
+          .map((cacheName) => caches.delete(cacheName))
+      );
     })
   );
 });
