@@ -1,0 +1,314 @@
+.mac-window {
+  width: 100%;
+  max-width: 1400px;
+  height: 90vh;
+  background: var(--window-bg-light);
+  backdrop-filter: blur(40px) saturate(200%);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 50px 100px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+body.dark .mac-window {
+  background: var(--window-bg-dark);
+  border-color: var(--border-dark);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+}
+
+.window-title-bar {
+  height: 52px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--border-light);
+  flex-shrink: 0;
+  -webkit-app-region: drag;
+}
+
+body.dark .window-title-bar {
+  border-bottom-color: var(--border-dark);
+}
+
+.traffic-lights {
+  display: flex;
+  gap: 8px;
+  width: 100px;
+}
+
+.traffic-lights span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.red {
+  background: var(--accent-red);
+}
+
+.yellow {
+  background: var(--accent-yellow);
+}
+
+.green {
+  background: var(--accent-green);
+}
+
+.window-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted-light);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+body.dark .window-title {
+  color: var(--text-muted-dark);
+}
+
+.window-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.main-layout {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.sidebar {
+  width: 260px;
+  background: var(--sidebar-bg-light);
+  backdrop-filter: blur(30px);
+  border-right: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+body.dark .sidebar {
+  background: var(--sidebar-bg-dark);
+  border-right-color: var(--border-dark);
+}
+
+.content-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: transparent;
+}
+
+.editor-toolbar {
+  height: 48px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--border-light);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+body.dark .editor-toolbar {
+  border-bottom-color: var(--border-dark);
+}
+
+.toolbar-btn {
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-light);
+  transition: all 0.2s;
+}
+
+body.dark .toolbar-btn {
+  color: var(--text-dark);
+}
+
+.toolbar-btn:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+body.dark .toolbar-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.toolbar-btn.active {
+  background: rgba(0, 122, 255, 0.15);
+  color: var(--accent-blue);
+}
+
+.toolbar-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border-light);
+  margin: 0 4px;
+}
+
+body.dark .toolbar-divider {
+  background: var(--border-dark);
+}
+
+.tiptap-container {
+  flex: 1;
+  padding: 40px;
+  overflow-y: auto;
+  outline: none;
+}
+
+.ProseMirror {
+  outline: none;
+  font-size: 16px;
+  line-height: 1.6;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.ProseMirror p {
+  margin-bottom: 1em;
+}
+
+.ProseMirror h1 {
+  font-size: 2em;
+  margin-bottom: 0.5em;
+  font-weight: 700;
+}
+
+.ProseMirror h2 {
+  font-size: 1.5em;
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
+  font-weight: 600;
+}
+
+.ProseMirror h3 {
+  font-size: 1.25em;
+  margin-top: 1.2em;
+  margin-bottom: 0.4em;
+  font-weight: 600;
+}
+
+.ProseMirror ul,
+.ProseMirror ol {
+  padding-left: 1.5em;
+  margin-bottom: 1em;
+}
+
+.ProseMirror blockquote {
+  border-left: 3px solid var(--accent-blue);
+  padding-left: 1em;
+  margin: 1em 0;
+  color: var(--text-muted-light);
+}
+
+body.dark .ProseMirror blockquote {
+  color: var(--text-muted-dark);
+}
+
+.ProseMirror code {
+  background: rgba(0, 0, 0, 0.05);
+  padding: 0.2em 0.4em;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+body.dark .ProseMirror code {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.ProseMirror pre {
+  background: #1e1e1e;
+  color: #d4d4d4;
+  padding: 1em;
+  border-radius: 8px;
+  font-family: var(--font-mono);
+  margin: 1em 0;
+  overflow-x: auto;
+}
+
+/* Table Styles */
+.ProseMirror table {
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-light);
+  border-radius: 8px;
+}
+
+.ProseMirror table td,
+.ProseMirror table th {
+  min-width: 1em;
+  border: 1px solid var(--border-light);
+  padding: 8px 12px;
+  vertical-align: top;
+  box-sizing: border-box;
+  position: relative;
+}
+
+body.dark .ProseMirror table td,
+body.dark .ProseMirror table th {
+  border-color: var(--border-dark);
+}
+
+.ProseMirror table th {
+  font-weight: bold;
+  text-align: left;
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+body.dark .ProseMirror table th {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.ProseMirror table .selectedCell:after {
+  z-index: 2;
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(0, 122, 255, 0.1);
+  pointer-events: none;
+}
+
+ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+ul[data-type="taskList"] li>label {
+  flex: 0 0 auto;
+  user-select: none;
+  margin-top: 4px;
+}
+
+ul[data-type="taskList"] li>div {
+  flex: 1 1 auto;
+}
+
+ul[data-type="taskList"] input[type="checkbox"] {
+  cursor: pointer;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent-blue);
+}
